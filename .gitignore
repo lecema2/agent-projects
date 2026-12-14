@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+tests/_bench_tmp/
+tests/_batch_tmp/
+tests/runtime-tests/
+ruoyi-ai-access/verification/out/
