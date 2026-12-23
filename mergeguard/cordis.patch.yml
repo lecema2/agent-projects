@@ -1,0 +1,3 @@
+- insert:
+    - id: mergeguard
+      name: dsh-mergeguard

@@ -1,0 +1,78 @@
+{
+  "method": "公开基准的有意构造子样本，候选标签不进入算法；一对多标准关系与产品一对一约束不同，不能声称全部能自动合并。",
+  "datasets": [
+    {
+      "id": "acm",
+      "sourceRows": [
+        52,
+        53
+      ],
+      "truth": 44,
+      "truthOneToManyLeft": 0,
+      "candidate": {
+        "count": 49,
+        "tp": 44,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.898,
+        "recall": 1
+      },
+      "batchEligible": {
+        "count": 37,
+        "tp": 37,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1,
+        "recall": 0.8409
+      },
+      "risk": {
+        "low": 37,
+        "review": 6,
+        "high": 6,
+        "blocked": 0
+      },
+      "runtimeMs": 11.52,
+      "rollback": {
+        "candidate": "A43-B43",
+        "risk": "high",
+        "score": 0.9,
+        "before": 105,
+        "after": 104,
+        "restored": 105,
+        "blockedWithoutReason": true
+      }
+    },
+    {
+      "id": "scholar",
+      "sourceRows": [
+        97,
+        115
+      ],
+      "truth": 80,
+      "truthOneToManyLeft": 12,
+      "candidate": {
+        "count": 80,
+        "tp": 79,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9875,
+        "recall": 0.9875
+      },
+      "batchEligible": {
+        "count": 19,
+        "tp": 19,
+        "fp": 0,
+        "fn": 61,
+        "precision": 1,
+        "recall": 0.2375
+      },
+      "risk": {
+        "low": 19,
+        "review": 34,
+        "high": 27,
+        "blocked": 0
+      },
+      "runtimeMs": 19.37
+    }
+  ]
+}

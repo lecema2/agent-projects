@@ -1,0 +1,42 @@
+{
+  "name": "dsh-mergeguard",
+  "version": "0.2.1",
+  "description": "Risk-aware reversible research data linkage for DeepSeek Harness",
+  "type": "module",
+  "main": "index.mjs",
+  "files": [
+    "index.mjs",
+    "adapter.mjs",
+    "engine.mjs",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "index.html",
+    "data",
+    "server.mjs",
+    "ai.mjs"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "evaluate": "node scripts/evaluate.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "^0.4.0-alpha.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}
