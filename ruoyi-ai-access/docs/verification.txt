@@ -1,0 +1,44 @@
+MySQL TCP ready
+Redis TCP ready
+8.4.7
+PONG
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.85 s -- in org.ruoyi.chat.service.retrieval.demo.KnowledgeCoreTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 35.20 s -- in org.ruoyi.chat.service.retrieval.demo.KnowledgeServiceIT
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+PASS owner reads private knowledge
+PASS authenticated user reads shared knowledge
+PASS other owner denied before retrieval
+PASS anonymous denied without metadata lookup
+PASS missing knowledge denied
+PASS invalid IDs rejected
+PASS missing owner and unknown share denied
+PASS revocation blocks already warm cache
+PASS downstream failure preserved
+PASS concurrent principals stay isolated
+PASS delimiter components cannot alias
+PASS provider host changes cache identity
+PASS equal requests reuse map entry
+Java component regressions: 13 passed
+PASS cache hit avoids metadata lookup
+PASS revocation invalidates cached library
+PASS ttl expiry reloads
+PASS entry count is bounded
+PASS invalidated library is re-read on next access
+PASS guard with cache denies after revocation until version bump
+Library cache regressions: 6 passed
+no-cache: 1000000 ops in 1569 ms (1.57 us/op), metadata lookups=1000000
+cached: 1000000 ops in 1014 ms (1.01 us/op), metadata lookups=100
+Spring Boot executable JAR health UP
+PASS create private library
+PASS document committed
+PASS grant sharing
+PASS authorized first search
+PASS actual Redis cache hit
+PASS Redis unavailable: authorized request falls back to MySQL
+PASS revocation commits while Redis unavailable
+PASS revoked user denied while Redis unavailable
+PASS revoked user denied after Redis recovers
+PASS owner still reads committed revision
+PASS cache populated again after Redis recovery

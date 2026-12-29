@@ -1,0 +1,43 @@
+server:
+  address: ${APP_BIND:127.0.0.1}
+  port: ${APP_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  application:
+    name: knowledge-access-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/knowledge?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${DB_USER:knowledge}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 12
+      connection-timeout: 3000
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+      connect-timeout: 500ms
+      timeout: 500ms
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  web:
+    resources:
+      add-mappings: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+knowledge:
+  alice-token: ${ALICE_TOKEN}
+  bob-token: ${BOB_TOKEN}
+  cache-prefix: ${CACHE_PREFIX:knowledge-access:demo}
