@@ -1,0 +1,38 @@
+name: dogcafe
+x-isolation: &limits
+  read_only: true
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 96
+  mem_limit: 384m
+  cpus: 1.0
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=32m"]
+services:
+  web:
+    <<: *limits
+    build:
+      context: .
+      target: app
+    image: dogcafe-app:v10
+    ports: ["127.0.0.1:8721:8721"]
+    volumes: ["jobs:/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8721/health',timeout=2).read()"]
+      timeout: 4s
+      interval: 10s
+      retries: 4
+  formula:
+    <<: *limits
+    profiles: [tools]
+    build:
+      context: .
+      target: formula
+    image: dogcafe-formula:v10
+    network_mode: none
+    stdin_open: true
+    pids_limit: 16
+    mem_limit: 96m
+volumes:
+  jobs:
+

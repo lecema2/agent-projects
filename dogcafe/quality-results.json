@@ -1,0 +1,119 @@
+{
+  "python": "3.14.5",
+  "mode": "offline",
+  "random_checks": 500,
+  "seeds": [
+    0,
+    249
+  ],
+  "scenarios": [
+    {
+      "question": "哪个渠道第一？",
+      "match": true,
+      "baseline": 3,
+      "nodes": 1,
+      "consistent": true
+    },
+    {
+      "question": "渠道排名",
+      "match": true,
+      "baseline": 3,
+      "nodes": 1,
+      "consistent": true
+    },
+    {
+      "question": "最高贡献",
+      "match": true,
+      "baseline": 3,
+      "nodes": 1,
+      "consistent": true
+    },
+    {
+      "question": "重复多计多少钱",
+      "match": true,
+      "baseline": 3,
+      "nodes": 1,
+      "consistent": true
+    },
+    {
+      "question": "订单核账",
+      "match": true,
+      "baseline": 3,
+      "nodes": 1,
+      "consistent": true
+    },
+    {
+      "question": "退款扣减",
+      "match": true,
+      "baseline": 3,
+      "nodes": 1,
+      "consistent": true
+    },
+    {
+      "question": "两种口径",
+      "match": true,
+      "baseline": 3,
+      "nodes": 1,
+      "consistent": true
+    },
+    {
+      "question": "切换前后",
+      "match": true,
+      "baseline": 3,
+      "nodes": 1,
+      "consistent": true
+    },
+    {
+      "question": "退款前后排名",
+      "match": true,
+      "baseline": 3,
+      "nodes": 4,
+      "consistent": true
+    },
+    {
+      "question": "全面复核",
+      "match": true,
+      "baseline": 3,
+      "nodes": 4,
+      "consistent": true
+    },
+    {
+      "question": "能加预算吗",
+      "match": true,
+      "baseline": 3,
+      "nodes": 4,
+      "consistent": true
+    },
+    {
+      "question": "检查一下",
+      "match": true,
+      "baseline": 3,
+      "nodes": 3,
+      "consistent": true
+    }
+  ],
+  "baseline_nodes": 36,
+  "adaptive_nodes": 23,
+  "positive_cases": 12,
+  "recall_hits": 12,
+  "baseline_hits": 5,
+  "unrelated_correct": 2,
+  "unrelated_cases": 2,
+  "median_local_ms": 79.93,
+  "replay_ms": [
+    79.68,
+    82.72,
+    79.94,
+    80.21,
+    81.53,
+    81.0,
+    79.92,
+    77.8,
+    77.34,
+    85.2,
+    79.66,
+    78.51
+  ],
+  "elapsed_s": 2.18,
+  "passed": true
+}

@@ -1,0 +1,145 @@
+[
+  {
+    "question": "哪个渠道第一？",
+    "baseline": 3,
+    "adaptive": 1,
+    "roles": [
+      "边牧"
+    ],
+    "expected": "边牧",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "渠道排名",
+    "baseline": 3,
+    "adaptive": 1,
+    "roles": [
+      "边牧"
+    ],
+    "expected": "边牧",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "最高贡献",
+    "baseline": 3,
+    "adaptive": 1,
+    "roles": [
+      "边牧"
+    ],
+    "expected": "边牧",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "重复多计多少钱",
+    "baseline": 3,
+    "adaptive": 1,
+    "roles": [
+      "比格"
+    ],
+    "expected": "比格",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "订单核账",
+    "baseline": 3,
+    "adaptive": 1,
+    "roles": [
+      "比格"
+    ],
+    "expected": "比格",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "退款扣减",
+    "baseline": 3,
+    "adaptive": 1,
+    "roles": [
+      "比格"
+    ],
+    "expected": "比格",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "两种口径",
+    "baseline": 3,
+    "adaptive": 1,
+    "roles": [
+      "柯基"
+    ],
+    "expected": "柯基",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "切换前后",
+    "baseline": 3,
+    "adaptive": 1,
+    "roles": [
+      "柯基"
+    ],
+    "expected": "柯基",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "退款前后排名",
+    "baseline": 3,
+    "adaptive": 4,
+    "roles": [
+      "边牧",
+      "比格",
+      "柯基",
+      "金毛"
+    ],
+    "expected": "边牧 比格 柯基 金毛",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "全面复核",
+    "baseline": 3,
+    "adaptive": 4,
+    "roles": [
+      "边牧",
+      "比格",
+      "柯基",
+      "金毛"
+    ],
+    "expected": "边牧 比格 柯基 金毛",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "能加预算吗",
+    "baseline": 3,
+    "adaptive": 4,
+    "roles": [
+      "边牧",
+      "比格",
+      "柯基",
+      "金毛"
+    ],
+    "expected": "边牧 比格 柯基 金毛",
+    "match": true,
+    "facts_equal": true
+  },
+  {
+    "question": "检查一下",
+    "baseline": 3,
+    "adaptive": 3,
+    "roles": [
+      "边牧",
+      "比格",
+      "金毛"
+    ],
+    "expected": "边牧 比格 金毛",
+    "match": true,
+    "facts_equal": true
+  }
+]

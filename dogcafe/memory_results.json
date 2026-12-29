@@ -1,0 +1,195 @@
+[
+  {
+    "query": "上次直播间退钱",
+    "target": 1,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      1
+    ]
+  },
+  {
+    "query": "付费买家去重",
+    "target": 2,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      2
+    ]
+  },
+  {
+    "query": "重复计入订单",
+    "target": 3,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      3,
+      8
+    ]
+  },
+  {
+    "query": "投放费用分配",
+    "target": 4,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      4
+    ]
+  },
+  {
+    "query": "净额差异",
+    "target": 5,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      5
+    ]
+  },
+  {
+    "query": "渠道排行",
+    "target": 6,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      6
+    ]
+  },
+  {
+    "query": "点击转化",
+    "target": 7,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      7
+    ]
+  },
+  {
+    "query": "核账状态",
+    "target": 8,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      8
+    ]
+  },
+  {
+    "query": "活动销售金额",
+    "target": 9,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      9
+    ]
+  },
+  {
+    "query": "优惠券",
+    "target": 10,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      10
+    ]
+  },
+  {
+    "query": "跨店购买",
+    "target": 11,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      11
+    ]
+  },
+  {
+    "query": "缺货库存",
+    "target": 12,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": [
+      12
+    ]
+  },
+  {
+    "query": "天气预报",
+    "target": null,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": []
+  },
+  {
+    "query": "物流时效",
+    "target": null,
+    "baseline": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "retrieval": []
+  }
+]

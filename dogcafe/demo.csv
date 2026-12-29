@@ -1,0 +1,7 @@
+order,user,channel,amount,status
+A01,U1,直播,300,paid
+A02,U2,搜索,240,paid
+A03,U3,直播,500,refund
+A02,U2,搜索,240,paid
+A04,U1,搜索,180,paid
+A05,U4,直播,60,paid

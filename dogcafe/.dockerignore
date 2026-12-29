@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!*.py
+!*.html
+!cache.js
+!demo.csv
+!workflow.json
+

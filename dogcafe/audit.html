@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>狗咖 · 订单复核</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:24px;background:#f6f5ee;color:#253e35;font:15px/1.7 "Microsoft YaHei",sans-serif}
+header,section{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #dadcd1;padding-bottom:16px;margin-bottom:26px}strong{font-size:24px}small{color:#68796e}main{display:grid;grid-template-columns:345px 1fr;gap:24px}article,aside{background:white;border:1px solid #e6e6dd;border-radius:19px;padding:22px;margin-bottom:16px;min-width:0}h2,h3,p{margin:0 0 12px}button,input,textarea,select{font:inherit;color:inherit;border-radius:9px;padding:9px;border:1px solid #dce1d9;background:white;max-width:100%}button{cursor:pointer;font-weight:bold}button:hover{border-color:#568364}button:disabled{opacity:.5}textarea{width:100%;resize:vertical;font:13px/1.7 monospace}label{display:block;margin:15px 0 6px}button.go{background:#164d3d;color:white;width:100%;margin:16px 0}#history button{display:block;width:100%;text-align:left;margin-top:6px;font-size:13px}.active,mark{background:#ffdf91;color:#52370b}mark{border-radius:16px;padding:4px 11px;font-size:13px}.hero{background:#153e34;color:white}.hero small{color:#bbd6cc}.hero strong{font: bold 44px/1.5 Georgia;color:#ffe0a0}.bar{height:9px;border-radius:10px;background:#f2b952;margin:4px 0 15px}#error{color:#ad3d22}div{min-width:0;overflow-wrap:anywhere}.note{white-space:pre-wrap;border-top:1px solid #eee;padding:14px 0}.note b{display:block;margin-bottom:6px}a{color:inherit} @media(max-width:780px){main{display:block}body{padding:12px}header small{display:none}}
+</style>
+<header><strong>🐶 <a href="/">狗咖 V9</a>　<small>DOG CAFÉ</small></strong><span>详细复核　 /　 <small id="mode">本地运行</small></span></header>
+<main><div><aside><section><h3>新建复核</h3><button id="demo">载入样例</button></section>
+<label>订单明细 · UTF-8 CSV</label><input type="file" id="file" accept=".csv"><textarea id="raw" rows="8"></textarea>
+<label>销售额口径</label><select id="basis"><option>净额 · 剔除全额退款</option><option>原额 · 保留退款订单</option></select>
+<label><input type="checkbox" disabled id="ai"> 使用模型协作</label><small>开启后将发送问题和汇总数据（含渠道名），原始订单留在本机。</small>
+<label><input type="checkbox" id="remember"> 启用同一份数据的历史记忆</label>
+<small>开启后，模型协作会发送历史问题摘要和金额。刷新或新标签页开启新会话。</small>
+<label>指标计算 · 可选</label><input id="formula" placeholder="sales / buyers / 100" maxlength="100">
+<small>金额单位分。sales 销售额，buyers 买家数，raw 原始额，duplicate 重复额，refund 退款扣减。支持整数及四则运算。</small>
+<label>任务规划</label><select id="route"><option value="auto">自动 · 本地规则</option><option value="model">模型规划 · 需开启模型</option><option value="fixed">固定三角色 · V2 基线</option></select>
+<label>问题模板</label><select id="examples"><option>哪个渠道贡献最高？能据此增加预算吗？</option><option>哪个渠道第一？</option><option>重复订单多计多少钱？</option><option>切换口径后排名变化了吗？</option></select>
+<textarea id="q"  rows="2">哪个渠道贡献最高？能据此增加预算吗？</textarea>
+<label><input type="checkbox" id="fault"> 离线演练 · 固定三角色，比格首次失败</label><button class="go" id="run">开始复核 →</button><div id="error"></div><a href="/demo.csv" download>下载样例 CSV</a></aside>
+<aside><h3>最近任务</h3><div id="history"></div></aside></div>
+<div id="out"></div></main>
+<script type="module">
+import {fetchCached} from '/cache.js'
+const sessionId=crypto.randomUUID()
+const $=id=>document.getElementById(id)
+let selected=Number(location.hash.slice(1)), timer
+const money=v=>'¥'+(v/100).toFixed(2)
+function add(parent,tag,value='',cls=''){
+ const el=document.createElement(tag);el.textContent=value;el.className=cls;parent.append(el);return el
+}
+async function sample(){$('raw').value=await (await fetch('/demo.csv')).text();$('file').value=''}
+$('demo').onclick=sample
+$('file').onchange=async e=>{if(e.target.files.length)$('raw').value=await e.target.files[0].text()}
+$('ai').onchange=()=>{if(!$('ai').checked)$('route').value='auto'}
+$('examples').onchange=()=>{$('q').value=$('examples').value}
+async function post(payload){
+ $('error').textContent='';$('run').disabled=true
+ try{
+ const res=await fetch('/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+ const val=await res.json();if(!res.ok)throw Error(val)
+ selected=payload.id||val;await refresh(true)
+ }catch(e){$('error').textContent=e.message}finally{$('run').disabled=false}
+}
+$('run').onclick=()=>post({formula:$('formula').value,remember:$('remember').checked,session:sessionId,mode:$('route').value,fault:$('fault').checked,csv:$('raw').value,net:!$('basis').selectedIndex,online:$('ai').checked,question:$('q').value})
+function render([id,time,state,d]){
+ const out=$('out');out.replaceChildren()
+ const a=d.facts,h=add(out,'article','','hero'),top=add(h,'section')
+ add(top,'small','#'+id+'　/　'+a.口径+'　·　'+(d.online?'模型协作':'离线规则')+'　·　'+time+' UTC')
+ add(top,'mark',state)
+ add(h,'strong',money(a.销售分));add(h,'p','销售额　 ·　 '+a.去重人数+' 位去重买家')
+ add(h,'small','原始 '+money(a.原始分)+'　−　重复 '+money(a.重复分)+'　−　退款扣减 '+money(a.剔除退款分))
+ const c=add(out,'article');add(c,'h3','渠道贡献 · SQL 复算通过')
+ const rows=Object.entries(a.渠道分).sort((x,y)=>y[1]-x[1])
+ if(!rows.length)add(c,'p','无计入订单')
+ for(const [k,v] of rows){let row=add(c,'section');add(row,'span',k);add(row,'b',money(v));add(c,'div','','bar').style.width=100*v/(a.销售分||1)+'%'}
+ const trace=add(out,'article');add(trace,'h3','执行轨迹 · DAG')
+ add(trace,'p',d.question)
+ if(d.formula)add(trace,'p',d.formula.expr+' = '+d.formula.value)
+ if(d.mcp)add(trace,'p','MCP · '+d.mcp.join(' / '))
+ if(d.memory){
+ const m=d.retrieval
+ if(m){
+ add(trace,'h3','记忆检索 · '+m.策略)
+ add(trace,'p',m.候选+' 条候选 → '+m.入选+' 条入选　'+m.字符+' / '+m.预算+' 字符')
+ if(!m.入选)add(trace,'small','没有匹配的历史记录，本次仅使用当前问题。')
+ }
+ for(const [kind,items] of Object.entries(d.memory)){
+ add(trace,'b',kind+'记忆 · '+items.length+' 条')
+ for(const item of items)add(trace,'p','#'+item.id+' '+item.问题+' · '+item.口径+' '+money(item.销售分)+(item.得分?' · 得分 '+item.得分:''))
+ }
+ if(d.follow)add(trace,'p','沿用问题 · '+d.follow)
+ }
+ add(trace,'small',(d.source||'固定流程')+' · '+Object.keys(d.graph||{}).length+' 个节点 · 规划用量 '+(d.planner_tokens||0)+' tokens')
+ if(d.comparison){
+ const b=d.comparison
+ add(trace,'h3','退款影响 · '+(b.首位变化?'首位发生变化':'首位保持不变'))
+ for(const key of ['含退款原额','净额'])add(trace,'p',key+'　'+money(b[key].销售分)+'　第一名 '+(b[key].并列第一.join('、')||'无'))
+ }
+ for(const [name,deps] of Object.entries(d.graph||{})){
+ const events=(d.events||[]).filter(x=>x.node===name)
+ const row=add(trace,'section');add(row,'b',name);add(row,'small',deps.length?'等待 '+deps.join(' + '):'入口节点')
+ add(row,'span',(events.at(-1)?.status||'未启动')+' · '+events.filter(e=>e.status==='执行中').length+' 次')
+ add(trace,'small',events.map(e=>e.status+(e.status==='执行中'?'':' '+e.ms+' ms')).join(' → '))
+ }
+ const n=add(out,'article');add(n,'h3',d.online?d.question:'小队复核记录 · 固定规则')
+ for(const [r,title] of Object.entries({边牧:'渠道分析',比格:'数据质检',柯基:'口径对比',金毛:'综合复核'})){
+ if(d.graph && !(r in d.graph))continue
+ const item=add(n,'div','','note');add(item,'b',r+'　/　'+title+(d.tokens[r]?'　·　'+d.tokens[r]+' tokens':''))
+ add(item,'span',d.notes[r]||'等待结果')}
+ if(d.error)add(n,'p',d.error)
+ if(['失败','中断','待复核'].includes(state)){let ok=state==='待复核';add(n,'button',ok?'已核对，确认结果':'从断点重试','go').onclick=()=>post({id,op:ok?'approve':'retry'})}
+ if(state==='已确认'){const link=add(n,'a','导出复核记录 ↓');link.download='review-'+id+'.json';link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({id,time,state,...d},null,2))}
+}
+let seq=0,live=false
+async function refresh(force=false){
+ const turn=++seq;clearTimeout(timer)
+ const {jobs,key}=await fetchCached('jobs',()=>fetch('/jobs').then(r=>r.json()),{force})
+ if(turn!==seq)return
+ $('mode').textContent=key?'模型已配置':'离线规则 · 未配置密钥';$('ai').disabled=!key
+ $('history').replaceChildren()
+ if(!jobs.length){add($('out'),'article','样例已就绪。点击「开始复核」，再切换退款口径跑一次，看看渠道排名会怎么变。');return}
+ const current=jobs.find(x=>x[0]===selected)||jobs[0];render(current)
+ for(const job of jobs){const [id,t,s,d]=job;add($('history'),'button','#'+id+'　'+d.facts.口径+' · '+money(d.facts.销售分)+'　'+s,id===current[0]?'active':'').onclick=()=>{selected=id;refresh()}}
+ if(!live && jobs.some(j=>j[2]==='运行中'))timer=setTimeout(()=>refresh(),900)
+}
+await sample();await refresh()
+if(typeof EventSource!=='undefined'){
+ const feed=new EventSource('/events')
+ feed.onmessage=()=>{live=true;refresh(true)}
+ feed.onerror=()=>{live=false;refresh(true).catch(()=>{})}
+}
+</script></html>

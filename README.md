@@ -1,5 +1,14 @@
 # agent-projects
 
+## [Dog Café · 狗咖](dogcafe/)
+
+多 Agent 协作与任务执行平台：订单审阅、跨文件证据定位、任务编排与断点恢复、长短期记忆、模型路由和 MCP 工具调用。提供可离线运行的完整应用与部署配置。
+
+- [源码与快速运行](dogcafe/README.md) · [架构](dogcafe/ARCHITECTURE.md) · [验证说明](dogcafe/ENGINEERING.md)
+- 本地实测：80 项回归、500 组随机订单对账、12 项路由回放；数据为合成数据，外部 LLM 与 Docker 容器运行尚待验证。
+
+## 原有两个二次开发模块
+
 两个开源 Agent 项目的二次开发实践，聚焦 **RAG 检索链路的权限与缓存**、**长任务进度事件的持久化与断线续读**。
 
 | 模块 | 上游 | 语言 | 验证 |
@@ -7,7 +16,7 @@
 | [ruoyi-ai-access](ruoyi-ai-access/) | [ageerle/ruoyi-ai](https://github.com/ageerle/ruoyi-ai) @ `c61adb7` | Java 21 | 19 项组件回归（13 鉴权 + 6 缓存） |
 | [company-research-replay](company-research-replay/) | [guy-hartstein/company-research-agent](https://github.com/guy-hartstein/company-research-agent) @ `23fe92d` | Python 3 | 29 项回归（24 事件 + 5 批量写） |
 
-> 本仓库只包含二次开发相关的文件、测试与基准脚本，**不是**完整的可运行项目；完整部署请按各模块 README 的说明，取上游对应提交后合入。
+> 以下两个模块只包含二次开发相关的文件、测试与基准脚本，**不是**完整的可运行项目；完整部署请按各模块 README 的说明，取上游对应提交后合入。
 
 ## 实测数据
 
@@ -46,6 +55,7 @@ python tests/bench_journal.py
 ## 目录
 
 ```
+dogcafe/                  # 完整 Agent 应用、MCP、评估、部署
 ruoyi-ai-access/           # 检索鉴权、强类型缓存键、版本化短缓存
 company-research-replay/   # 事件日志、游标重放、SSE 流、来源链接校验、批量写
 docs/                      # 设计与实测说明

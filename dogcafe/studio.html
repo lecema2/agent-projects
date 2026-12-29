@@ -1,0 +1,189 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文件协作 · 狗咖</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#203832;font:14px/1.65 "Microsoft YaHei",system-ui,sans-serif}
+header,section,.row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}header{background:#18332e;color:white;padding:14px 5vw}header b{font-size:19px}header span{color:#c4d6cd}a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d9e0d9;background:#fff;border-radius:9px;padding:8px 11px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#518661;background:#eff7e9}button:disabled{cursor:default;opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9acda0;outline-offset:2px}
+main{width:min(1420px,94%);margin:24px auto;display:grid;grid-template-columns:minmax(340px,390px) minmax(0,1fr);gap:22px}article,aside,.panel{min-width:0;background:white;padding:20px;border:1px solid #e2e7df;border-radius:17px;margin-bottom:15px;overflow-wrap:anywhere}aside{align-self:start}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:28px;letter-spacing:-1px}h2{font-size:18px}h3{font-size:15px}small,.sub{color:#60736c;font-size:12px}.hero{background:#e3eedb;padding:26px;border:0}.hero p{max-width:560px}.pill{display:inline-block;border-radius:18px;background:#edf3e7;color:#30523e;padding:4px 10px;font-size:12px}textarea{width:100%;resize:vertical;min-height:72px}label{display:block;margin:10px 0 6px}#drop{display:block;text-align:center;border:1px dashed #96b8a0;padding:16px;border-radius:12px;background:#f7fbf4;cursor:pointer}#drop.over{background:#d8efbc}
+input[type=checkbox]{accent-color:#1d5d46}.primary{background:#184d3d;color:white;border:0}.primary:hover{background:#287053}#run{width:100%;padding:12px;margin-top:13px}.member{margin:10px 0;padding:10px;border:1px solid #e2e8df;border-radius:12px}.member input{width:100%;margin-top:7px}.member .name{width:33%;margin:0}.member select{flex:1}.tiny{padding:5px 9px;font-size:12px}.files{padding:6px 0;display:flex;align-items:center;gap:6px}.files button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.files button:last-child{color:#875046}
+#status{color:#8f411c;margin-top:8px;font-size:13px}#status:empty{display:none}details{margin:12px 0}summary{cursor:pointer;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.tile{background:#f3f6ef;padding:16px;border-radius:12px}.tile b{display:block;font-size:21px}.report{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 0}.ref{font-size:12px;padding:4px 8px;color:#17604d;background:#edf6e8;margin:2px}.stripe{border-left:4px solid #61915e}.final{background:#163d33;color:#fff}.final small{color:#b1cabc}.final h2{color:#dcf6ac}dialog{border:none;padding:20px;border-radius:16px;width:min(900px,94vw);color:inherit}dialog::backdrop{background:#0a2a2566}#source{max-height:63vh;overflow:auto;font:13px/1.85 Consolas,monospace;margin-top:12px}.line{display:grid;grid-template-columns:56px minmax(0,1fr);white-space:pre-wrap;overflow-wrap:anywhere;padding:1px 7px}.line b{color:#83958b;user-select:none}.line.active{background:#fff1ac;color:#1b3027}.rail{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.rail span{background:#edf3e7;border-radius:9px;padding:7px 12px}#file{position:absolute;width:1px;height:1px;opacity:0}#drop:focus-within{outline:2px solid #548064}#results{min-width:0}#resultHead{margin:0 0 14px}.log{border-top:1px solid #e0e6df;padding:7px 0}#runbar{accent-color:#2b765a;width:100%}pre{white-space:pre-wrap}#examples{display:flex;gap:8px;flex-wrap:wrap}.link{border:0;background:transparent;padding:4px;font-size:12px;color:#426750}
+@media(max-width:860px){main{grid-template-columns:1fr;margin:12px auto;gap:0}.hero{padding:18px}h1{font-size:22px}header{padding:12px}aside,article{padding:14px}.grid{gap:5px}.tile{padding:8px}.tile b{font-size:17px}}
+#actions{position:sticky;bottom:0;background:white;padding:3px 0 10px;box-shadow:0 -9px 10px white}
+#run{margin-top:6px}#results{min-width:0}.hero p{max-width:620px}#results .hero{position:relative;overflow:hidden}
+@media(max-width:860px){main{display:flex;flex-direction:column}aside,#results{width:100%}#results .hero{display:none}#examples{margin-top:6px}#examples button{font-size:12px}#actions{bottom:0}.member .name{width:30%}.member .row{gap:5px}.member select{min-width:110px}header span{display:none}.tile b{font-size:18px}}
+</style>
+<header><a href="/">←　订单工作台</a><b>狗咖　/　文件协作</b><span id="mode">本地处理</span></header>
+<main><aside id="inputs">
+<section><h2>新建审阅</h2><button id="clear" class="link">清空文件与结果</button></section>
+<label id="drop">＋　选择文件或拖放到这里<input id="file" type="file" accept=".txt,.md,.py" multiple><br><small>UTF-8 · TXT / MD / PY · 最多 8 份</small></label>
+<div id="files"></div><small id="count"></small>
+<label for="q"><b>任务描述</b></label><textarea id="q" maxlength="500" rows="3" placeholder="例如，提取验收条件、关联风险和未完成的测试"></textarea>
+<section><h3>成员与工具</h3><button id="add" class="tiny">＋ 添加成员</button></section>
+<small>改名、选择工具，再填写检索词或在线审阅职责。</small>
+<div id="team"></div><section><button id="save" class="tiny">保存成员模板</button><button id="reset" class="link">恢复默认成员</button></section>
+<label><input type="checkbox" id="online" disabled> 启用在线模型</label><small id="privacy">本地模式只执行规则、检索和语法分析。文件内容不写入任务数据库。</small>
+<div id="actions"><button class="primary" id="run">开始审阅　→</button><progress id="runbar" hidden></progress><div id="status" role="status" aria-live="polite"></div></div>
+</aside>
+<div id="results"><article class="hero"><small>DOCS　 /　 CODE　 /　 REVIEW</small><h1>让结论回到原文</h1>
+<p>给每位成员分配一种工具，分头检查文档和 Python 文件。点击报告中的行号即可核对原文。</p>
+<div id="examples"><button class="primary" id="try">载入项目样例</button><button id="code">载入代码样例</button></div></article>
+<div id="output"><article><h2>审阅流程</h2><div class="rail"><span>01　文件解析</span><span>02　成员并行分析</span><span>03　主编汇总</span></div>
+<h3>证据检索</h3><p>按任务和职责提取相关原文，每位成员最多保留 6 条证据。</p>
+<h3>待办扫描</h3><p>定位带有截止、风险、待确认、TODO 等标志的文本。</p>
+<h3>Python 检查</h3><p>定位语法错误、可变默认参数、裸异常捕获和函数定义。不会执行导入代码。</p></article></div>
+</div></main>
+<dialog id="viewer"><section><b id="filename"></b><button id="close">关闭 ×</button></section><div id="source"></div></dialog>
+<script type="module">
+const $=id=>document.getElementById(id)
+const defaults=[{name:'边牧',tool:'search',task:'核对验收条件和交付时间'},{name:'比格',tool:'todo',task:'查找延期风险和未完成项'},{name:'柯基',tool:'python',task:'检查 Python 函数和异常处理'}]
+let files=[],snapshot=[],busy=false,team=[],enabled=false
+function add(p,t,value='',klass=''){const e=document.createElement(t);e.textContent=value;e.className=klass;p.append(e);return e}
+function btn(p,label,fn,cls='tiny'){let b=add(p,'button',label,cls);b.onclick=fn;return b}
+function status(s){$('status').textContent=s}
+function drawTeam(){
+ $('team').replaceChildren()
+ team.forEach((member,i)=>{
+ const box=add($('team'),'div','','member'),row=add(box,'div','','row')
+ const name=add(row,'input','','name');name.value=member.name;name.maxLength=16;name.placeholder='名称';name.setAttribute('aria-label','成员名称');name.oninput=()=>member.name=name.value
+ const type=add(row,'select');type.setAttribute('aria-label','工具')
+ for(const [k,v] of Object.entries({search:'证据检索',todo:'待办扫描',python:'Python 检查'}))add(type,'option',v).value=k
+ type.value=member.tool;type.onchange=()=>member.tool=type.value
+ btn(row,'移除',()=>{team.splice(i,1);drawTeam()},'link').disabled=team.length===1
+ const task=add(box,'input');task.value=member.task;task.placeholder='职责或检索关键词';task.maxLength=180;task.setAttribute('aria-label','成员职责');task.oninput=()=>member.task=task.value})
+ $('add').disabled=team.length>=4
+}
+const narrow=matchMedia('(max-width:860px)')
+function layout(){if(narrow.matches)$('drop').before($('examples'));else document.querySelector('.hero').append($('examples'))}
+layout();narrow.addEventListener('change',layout)
+function reset(){team=structuredClone(defaults);drawTeam()}
+$('add').onclick=()=>{if(team.length<4)team.push({name:'成员'+(team.length+1),tool:'search',task:'提取原文证据'});drawTeam()}
+$('save').onclick=()=>{try{localStorage.setItem('dog-team-v8',JSON.stringify(team));status('成员模板已保存在本浏览器。')}catch{status('浏览器不允许本地保存。')}}
+$('reset').onclick=()=>{reset();try{localStorage.removeItem('dog-team-v8')}catch{}}
+try{team=JSON.parse(localStorage.getItem('dog-team-v8'));if(!Array.isArray(team)||!team.length||team.length>4)throw Error();drawTeam()}catch{reset()}
+function preview(file,n=1){
+ $('filename').textContent=file.name+' · 第 '+n+' 行'
+ const src=$('source');src.replaceChildren()
+ const rows=file.text.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/)
+ let active
+ for(let i=Math.max(0,n-101);i<Math.min(rows.length,n+100);i++){
+ const row=add(src,'div','','line');add(row,'b',String(i+1));add(row,'span',rows[i]||' ')
+ if(i+1===n){row.classList.add('active');active=row}}
+ $('viewer').showModal();active?.scrollIntoView({block:'center'})
+}
+$('close').onclick=()=>$('viewer').close()
+function drawFiles(){
+ $('files').replaceChildren()
+ files.forEach((f,i)=>{let r=add($('files'),'div','','files');btn(r,'F'+(i+1)+'　'+f.name,()=>preview(f));btn(r,'移除',()=>{files.splice(i,1);drawFiles()})})
+ $('count').textContent=files.length+' / 8 份　'+files.reduce((n,x)=>n+x.text.length,0).toLocaleString()+' / 150,000 字符'
+}
+drawFiles()
+async function accept(items){
+ if(busy)return
+ const next=files.slice()
+ try{
+ if(items.length+files.length>8)throw Error('最多 8 份，请先移除不需要的文件。')
+ for(const f of items){
+ if(!/\.(txt|py|md)$/i.test(f.name)||f.size>600000)throw Error('不支持的格式或文件过大：'+f.name)
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+ if(next.some(x=>x.name===f.name&&x.text===text))continue
+ next.push({name:f.name,text})}
+ if(next.reduce((n,x)=>n+x.text.length,0)>150000)throw Error('文件总长度超过 15 万字符。')
+ files=next;drawFiles();status('')
+ }catch(e){status(e instanceof TypeError?'解码失败，请另存为 UTF-8。':e.message)}
+}
+$('file').onchange=e=>{accept([...e.target.files]);e.target.value=''}
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')}
+$('drop').ondragleave=()=>$('drop').classList.remove('over')
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');accept([...e.dataTransfer.files])}
+$('clear').onclick=()=>{files=[];snapshot=[];$('q').value='';$('output').replaceChildren();drawFiles();status('已清空当前文件与结果。')}
+const sample=[{name:'上线计划.md',text:'# 订单核账工具\n目标：避免重复订单抬高销售额。\n验收条件：同一订单只计一次，退款单不进入净额。\n交付时间：周五 18:00。\n风险：退款状态字段仍待确认。\n- [ ] 用跨渠道买家做一次回归。'},{name:'review.py',text:'def collect(order, seen=[]):\n    try:\n        seen.append(order)\n    except:\n        return []\n    return seen\n\n# TODO: 补充跨次调用测试'}]
+function demo(code){
+ if((files.length||JSON.stringify(team)!==JSON.stringify(defaults))&&!confirm('载入样例会替换左侧当前文件和成员配置，是否继续？'))return
+ reset();files=code?sample.slice(1):sample.slice();$('q').value=code?'检查 collect 函数默认参数和异常捕获':'核对上线验收条件，找出待办与代码风险'
+ $('online').checked=false;privacy();drawFiles();status('样例已就绪，点击开始审阅。')
+}
+$('try').onclick=()=>demo(false);$('code').onclick=()=>demo(true)
+function privacy(){$('privacy').textContent=$('online').checked?'将发送任务、成员职责、匹配的原文片段、文件名及上游回复。请先脱敏。':'仅在本机处理，文件内容不写入任务数据库。'}
+$('online').onchange=privacy
+fetch('/jobs').then(r=>r.json()).then(d=>{enabled=d.key&&!d.demo;$('online').disabled=!enabled||busy;$('mode').textContent=enabled?'模型可用 · 默认本地':'本地处理 · 无需密钥'}).catch(()=>status('本地服务连接失败。'))
+function download(name,text){
+ const url=URL.createObjectURL(new Blob([text],{type:name.endsWith('.html')?'text/html;charset=utf-8':'text/plain;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function printable(d,refs){
+ const doc=document.implementation.createHTMLDocument('狗咖 · 文件审阅报告')
+ const meta=doc.createElement('meta');meta.setAttribute('charset','utf-8');doc.head.prepend(meta)
+ add(doc.head,'style','body{font:15px/1.75 system-ui,sans-serif;max-width:860px;padding:28px;margin:auto;color:#18332e;overflow-wrap:anywhere}h1,h2{break-after:avoid}p{white-space:pre-wrap}section{border-top:1px solid #abc;margin-top:20px}li{margin:8px 0;break-inside:avoid}a{color:#216644} @media print{body{padding:0} @page{margin:18mm}}')
+ const body=doc.body
+ add(body,'small','DOG CAFÉ   /   '+(d.online?'在线分析':'本地规则')+'   /   '+new Date().toLocaleString())
+ add(body,'h1','文件审阅报告');add(body,'p',d.question)
+ d.files.forEach((name,i)=>add(body,'div','F'+(i+1)+' · '+name))
+ for(const who of ['主编',...Object.keys(d.evidence)]){
+ const part=add(body,'section');add(part,'h2',who)
+ const person=d.team.find(t=>t.name.trim()===who)
+ if(person)add(part,'small',person.task)
+ const text=add(part,'p')
+ for(const piece of d.notes[who].split(/(\[F\d+:L\d+\])/)){
+ const key=piece.slice(1,-1)
+ if(refs.has(key))add(text,'a',piece).href='#'+key
+ else text.append(piece)
+ }}
+ add(body,'h2','证据索引');const ul=add(body,'ul')
+ for(const r of refs.values()){
+ const li=add(ul,'li');li.id=r.ref;add(li,'b',r.ref+' · '+r.name);add(li,'div',r.quote)}
+ add(body,'small','证据片段每行最多显示 260 个字符。编号定位原文，结论需人工核对。')
+ return '<!doctype html>'+doc.documentElement.outerHTML
+}
+function render(d,origin){
+ const root=$('output');root.replaceChildren()
+ const head=add(root,'article');const row=add(head,'section')
+ add(row,'h2','审阅报告');add(row,'span',d.online?'在线分析':'本地规则','pill')
+ add(head,'p',d.question);add(head,'small','本次快照 · '+d.files.join('  /  '))
+ const refs=new Map()
+ for(const list of Object.values(d.evidence))for(const r of list)refs.set(r.ref,r)
+ const grid=add(head,'div','','grid')
+ for(const [label,value] of [['成员',Object.keys(d.graph).length],['原文行',refs.size],['文件',d.files.length]]){
+ let tile=add(grid,'div','','tile');add(tile,'small',label);add(tile,'b',String(value))}
+ const options=add(head,'div','','row')
+ btn(options,'可打印 HTML',()=>download('DogCafe-report.html',printable(d,refs)),'primary')
+ btn(options,'导出文本报告',()=>{
+ let lines=['狗咖 · 文件审阅报告',d.question,d.online?'在线分析':'本地规则',...d.files.map((f,i)=>'F'+(i+1)+' '+f)]
+ for(const name of Object.keys(d.graph))lines.push('',name,d.notes[name])
+ lines.push('','引用原文',...[...refs.values()].map(r=>'['+r.ref+'] '+r.name+' '+r.quote))
+ download('DogCafe-report.txt',lines.join('\r\n'))
+ })
+ btn(options,'导出 JSON',()=>download('DogCafe-report.json',JSON.stringify(d,null,2)))
+ const events=add(head,'details');add(events,'summary','执行记录 · '+d.events.length+' 个事件')
+ for(const e of d.events)add(events,'div',new Date(e.at).toLocaleTimeString()+'　'+e.node+'　'+e.status+(e.status==='执行中'?'':'　'+e.ms+' ms'),'log')
+ add(head,'small','导出含证据片段。点击下方编号查看提交时的原文，证据每行最多保留前 260 个字符。')
+ for(const name of ['主编',...Object.keys(d.evidence)]){
+ const panel=add(root,'article','',name==='主编'?'final':'stripe')
+ const row=add(panel,'section');add(row,'h2',name)
+ add(row,'small',name==='主编'?'依赖全部成员':(d.tokens[name]?d.tokens[name]+' tokens':'本地提取'))
+ add(panel,'div',d.notes[name],'report')
+ const ids=name==='主编'?[...refs.keys()]:[...new Set(d.evidence[name].map(r=>r.ref))]
+ for(const id of ids){const r=refs.get(id);btn(panel,id+' · '+r.name,()=>preview(origin[Number(id.slice(1,id.indexOf(':')))-1],r.line),'ref')}
+ }
+ head.scrollIntoView({block:'start',behavior:'smooth'})
+}
+function lock(value){
+ busy=value;$('runbar').hidden=!value
+ $('inputs').querySelectorAll('input,button,textarea,select').forEach(x=>x.disabled=value);$('examples').inert=value;if(!value)drawTeam()
+ $('online').disabled=value||!enabled
+ $('run').textContent=value?'正在审阅…':'开始审阅　→'
+}
+$('run').onclick=async()=>{
+ if(busy)return
+ if(!files.length){status('请先上传文件，或载入右侧样例。');return}
+ if(!$('q').value.trim()){status('请填写任务描述。');$('q').focus();return}
+ const input={files:files.slice(),question:$('q').value,team,online:$('online').checked}
+ lock(true);status('正在提取证据并运行成员任务…')
+ try{
+ const res=await fetch('/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
+ const result=await res.json()
+ if(!res.ok)throw Error(result)
+ snapshot=input.files;render(result,snapshot);status('审阅完成。可点击证据编号核对原文。')
+ }catch(e){status('审阅失败：'+e.message+' 已显示的报告仍为上次结果。')}
+ finally{lock(false)}
+}
+</script></html>

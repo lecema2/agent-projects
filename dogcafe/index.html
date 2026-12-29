@@ -1,0 +1,211 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>狗咖 · 协作空间</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#282d35;background:#faf9f6;font:14px/1.65 system-ui,"Microsoft YaHei",sans-serif}button,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer;background:none;border:0;border-radius:10px;text-decoration:none;color:inherit;padding:9px 13px}button:hover,a:hover,.current{background:#ebeae4}button:disabled{opacity:.5}small,label{font-size:12px;color:#737777}h1,h2,h3,p{margin:0 0 10px}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:18px}h3{font-size:14px}body{display:grid;grid-template-columns:218px 1fr;height:100dvh}nav{background:#182f2c;color:#e8ebe4;padding:25px 14px;display:flex;flex-direction:column;gap:5px;overflow:auto}nav button,nav a{text-align:left}nav .current,nav button:hover,nav a:hover{background:#304842}nav small{color:#a4b9ae;display:block;margin:20px 10px 5px}nav b{font-size:22px;margin:0 8px 20px;display:flex;align-items:center;gap:10px}nav em{font:11px monospace;color:#d7e8cb}#recent{overflow:auto;flex:1;min-height:80px}#recent button{width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.primary,nav .primary{background:#d5f39b;color:#233422;font-weight:650}.primary:hover{background:#c0e77a}main{min-width:0;display:flex;flex-direction:column;min-height:0}header,footer,.row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}header{padding:15px 26px;border-bottom:1px solid #e6e5dd;background:white}#stage{overflow:auto;flex:1;padding:25px;min-height:0}#room{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:22px;max-width:1440px;margin:auto}aside,article,.card,footer{background:white;border:1px solid #e6e5dd;border-radius:16px;padding:18px;margin-bottom:14px;min-width:0;overflow-wrap:anywhere}aside{align-self:start}#conversation{min-width:0}footer{margin:0 25px 18px;padding:11px 15px;box-shadow:0 6px 18px #31332209}textarea{resize:vertical;width:100%;border:0;min-height:44px;padding:7px}select,input,#raw{padding:8px;border:1px solid #dedfd9;border-radius:9px;background:white;max-width:100%}dialog{width:min(520px,95%);border:1px solid #ddd;border-radius:18px;padding:24px}dialog::backdrop{background:#13252166}label{display:block;margin:12px 0 5px}dialog select,dialog input:not([type=checkbox]){width:100%}.team,.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.team button,.board button{background:white;border:1px solid #e4e6df;padding:16px;text-align:left;display:flex;align-items:center;gap:12px}.team button:hover,.board button:hover{border-color:#74906b}.team small,.board small{display:block}.board{grid-template-columns:repeat(4,minmax(0,1fr))}.board section{padding:13px;background:#edeee9;border-radius:14px}.board button{width:100%;display:block;margin-bottom:9px;overflow-wrap:anywhere}.intro{background:#e4eddc;padding:26px;border-radius:18px;margin-bottom:20px}.intro p{max-width:490px}.pill,mark{display:inline-block;font-size:12px;color:#315945;background:#e9f3df;padding:4px 9px;border-radius:20px}.bad,#error{color:#a23d29}.bad{background:#ffebe3}.msg{display:flex;gap:12px;margin:19px 0}.msg div{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}.msg p{margin-top:6px}.ask{margin:10px 0 15px auto;padding:14px 18px;background:#e2edd8;border-radius:16px 16px 2px 16px;max-width:86%;width:fit-content;overflow-wrap:anywhere}.metric{font-size:30px;font-weight:700;letter-spacing:-1px}svg{flex:none}.divider{border-top:1px solid #eaeae4;padding-top:12px;margin-top:15px}#quick button{font-size:12px;padding:6px 8px}#quick{display:flex;flex-wrap:wrap}progress{accent-color:#508060;width:100%;height:9px}#error{width:100%}#error:empty{display:none}[hidden]{display:none!important}
+@media(max-width:1040px){#room{grid-template-columns:1fr}.board{grid-template-columns:1fr 1fr}}
+@media(max-width:740px){body{display:flex;flex-direction:column}main{flex:1}nav{flex-direction:row;padding:6px;flex:none;overflow:auto;white-space:nowrap}nav b,nav small,#recent,nav a{display:none}#stage,header{padding:12px}footer{margin:0 9px 9px;gap:4px}.team,.board{grid-template-columns:1fr}#quick{display:none}}
+@media(max-width:740px){nav #files{display:block;order:-1}}
+</style>
+<nav><b><span id="brand"></span>狗咖 <em>V10</em></b><button class="primary" id="new">＋　新会话</button><small>工作空间</small><button id="chat">◉　团队会话</button><button id="tasks">▦　任务看板</button><button id="members">◎　成员与模型</button><a id="files" href="/studio.html">▤　文件协作</a><a href="/audit.html">↗　详细复核</a><small>最近会话</small><div id="recent"></div><small>Dog Café　/　本地工作区</small></nav>
+<main><header><b id="title">团队会话</b><div><small id="mode"></small>　<button id="settings">数据与模型 ⚙</button></div></header>
+<div id="stage"></div>
+<footer><textarea id="q" rows="2" maxlength="500" placeholder="输入订单问题，或用 @ 指定成员。Ctrl + Enter 发送"></textarea><div id="quick"></div><div><small id="summary"></small>　<button class="primary" id="run">发送 ↑</button></div><div id="error"></div></footer></main>
+<dialog id="config"><div class="row"><h2>数据与模型</h2><button id="close">完成 ✓</button></div>
+<label>订单 CSV · UTF-8</label><input type="file" id="file" accept=".csv"><textarea id="raw" rows="5"></textarea><button id="demo">恢复样例</button><a href="/demo.csv" download>下载模板</a>
+<label>销售口径</label><select id="basis"><option>净额</option><option>含退款原额</option></select>
+<label><input type="checkbox" id="ai" disabled> 使用模型协作</label><small>在线模式发送问题、汇总数据和启用的历史摘要。模拟模式仅访问本机。关闭记忆时，历史消息仅用于展示。</small>
+<label>角色首选模型 · 失败时自动尝试其他已配置模型</label><select id="model"><option value="">按角色自动选择</option></select>
+<label>任务规划</label><select id="route"><option value="auto">按问题选择成员</option><option value="fixed">固定三角色</option><option value="model">模型规划</option></select>
+<label><input type="checkbox" id="remember"> 召回同一份 CSV 的历史问题与金额</label>
+<label><input type="checkbox" id="fault"> 离线故障演练 · 比格首次失败</label>
+<label for="budget">单个订单任务最多发出多少次模型请求？</label>
+<input type="number" min="1" max="100" value="24" id="budget">
+<small>规划、重试和备用模型共用上限。离线规则不消耗次数。上限按请求计，不等于金额上限。</small>
+<label>可选计算公式 · 金额单位分</label><input id="formula" placeholder="sales / buyers / 100"></dialog>
+<script type="module">
+import {fetchCached} from '/cache.js'
+const $=id=>document.getElementById(id),stage=$('stage')
+const roles={边牧:'渠道分析',比格:'订单质检',柯基:'口径对比',金毛:'综合复核'}
+const names=Object.keys(roles),colors=['#414a52','#a6633d','#d88a3d','#e7b95f']
+const money=x=>'¥'+(x/100).toFixed(2)
+function el(p,t,v='',c=''){const x=document.createElement(t);x.textContent=v;x.className=c;p.append(x);return x}
+function btn(p,v,f,c=''){const x=el(p,'button',v,c);x.onclick=f;return x}
+function dog(p,n,size=44){
+ const i=names.indexOf(n),color=colors[i]
+ const ear=i%2?'M12 14Q-2 11 3 34Q10 42 14 25':'M8 21L6 2Q12 0 21 14'
+ const x=el(p,'span')
+ x.innerHTML='<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#eef0df"/><g fill="'+color+'"><path d="'+ear+'"/><path transform="translate(48) scale(-1 1)" d="'+ear+'"/><rect x="9" y="9" width="30" height="33" rx="14"/></g><path d="M22 10L26 10 28 24Q42 34 29 41Q24 44 16 40Q7 33 20 24Z" fill="#fff5df"/><g fill="#202328"><circle cx="17" cy="23" r="2.3"/><circle cx="31" cy="23" r="2.3"/><ellipse cx="24" cy="30" rx="3.8" ry="2.8"/></g><path d="M20 34Q24 38 28 34" stroke="#302923" fill="none" stroke-width="1.4"/></svg>'
+}
+dog($('brand'),'柯基',37)
+let jobs=[],view='chat',thread=crypto.randomUUID(),selected,version=0,models=[],sim=false,connected=false
+const group=j=>j[3].thread||'legacy-'+j[0]
+function openJob(j){thread=group(j);selected=j[0];show('chat')}
+function show(v){view=v;draw();stage.scrollTop=0}
+function fresh(){thread=crypto.randomUUID();selected=null;$('q').value='';show('chat')}
+function mention(n){if(view!=='chat')show('chat');if(!$('q').value.includes('@'+n))$('q').value+='@'+n+' ';$('q').focus()}
+function roster(p){
+ const box=el(p,'div','','team')
+ for(const n of names){const b=btn(box,'',()=>mention(n));dog(b,n);const t=el(b,'div');el(t,'b',n+'　＋');el(t,'small',roles[n])}
+}
+function graph(p,d){
+ el(p,'h3','执行拓扑')
+ const g=d.graph||{},keys=Object.keys(g)
+ if(!keys.length){el(p,'small','等待任务规划');return}
+ const depth=n=>g[n].length?1+Math.max(...g[n].map(depth)):0
+ const levels=keys.map(depth),max=Math.max(...levels)
+ const xy=n=>{const a=keys.filter(k=>depth(k)===depth(n));return [max?54+depth(n)*174/max:141,30+62*a.indexOf(n)]}
+ const h=62*Math.max(...levels.map(l=>levels.filter(z=>z===l).length))
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('viewBox','0 0 282 '+h);svg.style.width='100%';p.append(svg)
+ function shape(t,attrs,value=''){const e=document.createElementNS(svg.namespaceURI,t);for(const k in attrs)e.setAttribute(k,attrs[k]);e.textContent=value;svg.append(e)}
+ for(const n of keys)for(const parent of g[n]){
+ const [a,b]=xy(parent),[x,y]=xy(n);shape('path',{d:'M'+a+' '+b+' C141 '+b+' 141 '+y+' '+x+' '+y,stroke:'#9bab9f',fill:'none','stroke-width':2})}
+ for(const n of keys){
+ const [x,y]=xy(n),ev=(d.events||[]).filter(e=>e.node===n),state=ev.at(-1)?.status||'等待'
+ shape('rect',{x:x-41,y:y-23,width:82,height:46,rx:10,fill:state==='完成'?'#e1f2d2':state==='失败'?'#fbe2db':'#eeeee9'})
+ shape('text',{x,y:y-4,'text-anchor':'middle','font-size':13},n)
+ shape('text',{x,y:y+13,'text-anchor':'middle','font-size':10},state+' · '+ev.filter(e=>e.status==='执行中').length+'次')
+ }
+ el(p,'small',(d.source||'规划中')+' · 从左至右为依赖顺序')
+}
+function inspector(p,j){
+ const [id,t,s,d]=j,a=d.facts
+ el(p,'h3','任务 #'+id+'　·　'+a.口径)
+ el(p,'div',money(a.销售分),'metric');el(p,'small','销售额　/　'+a.去重人数+' 位买家')
+ if(a.重复位置?.length){
+ const refs=el(p,'details');el(refs,'summary','重复记录 · '+a.重复记录数+' 条')
+ for(const [first,copy] of a.重复位置)el(refs,'div','第 '+copy+' 行与第 '+first+' 行重复')
+ el(refs,'small','按 CSV 记录序号，含表头，最多展示 8 处')
+ }
+ if(d.formula)el(p,'p',d.formula.expr+' = '+d.formula.value)
+ for(const [name,v] of Object.entries(a.渠道分).sort((a,b)=>b[1]-a[1])){
+ const r=el(p,'div','','row');el(r,'span',name);el(r,'b',money(v));const bar=el(p,'progress');bar.max=a.销售分||1;bar.value=v}
+ graph(el(p,'div','','divider'),d)
+ if(d.trace){
+ const card=el(p,'div','','divider'),calls=d.calls||[]
+ el(card,'h3','模型调用 · '+calls.length+' / '+d.budget)
+ const bar=el(card,'progress');bar.max=d.budget;bar.value=calls.length
+ const known=calls.filter(c=>Number.isInteger(c.tokens))
+ el(card,'p','已报告 '+known.reduce((v,c)=>v+c.tokens,0)+' tokens　·　'+(calls.length-known.length)+' 次用量未知')
+ const log=el(card,'details');el(log,'summary','请求明细')
+ for(const c of calls){
+ const row=el(log,'div','','divider')
+ el(row,'b',c.role+' · '+c.model)
+ el(row,'p',c.status+' · '+(c.ms??'—')+' ms · '+(c.tokens??'未知')+' tokens')
+ }
+ el(card,'small','追踪 ID · '+d.trace)
+ btn(card,'导出执行记录',()=>{
+ const link=document.createElement('a')
+ link.download='trace-'+d.trace+'.json'
+ link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({trace:d.trace,state:s,graph:d.graph,events:d.events,calls,budget:d.budget},null,2))
+ link.click()
+ })
+ }
+ if(d.mcp)el(p,'p','MCP · '+d.mcp.join(' / '))
+ if(d.retrieval)el(p,'small','记忆 '+d.retrieval.入选+' 条　'+d.retrieval.字符+' 字符')
+ el(p,'p',d.online?(d.preferred||'自动路由'):'本地规则','divider')
+ btn(p,'查看完整核账明细 ↗',()=>location.href='/audit.html#'+id)
+}
+function bubble(p,j){
+ const [id,t,s,d]=j
+ const a=el(p,'article');const r=el(a,'div','','row')
+ btn(r,'#'+id+' · '+new Date(t.replace(' ','T')+'Z').toLocaleString('zh-CN',{hour12:false}),()=>openJob(j));el(r,'mark',s,s==='失败'?'bad':'')
+ el(a,'div',d.question,'ask')
+ for(const n of Object.keys(d.graph||{})){
+ const msg=el(a,'div','','msg');dog(msg,n,38);const body=el(msg,'div')
+ el(body,'b',n+'　');el(body,'small',roles[n]+(d.tokens[n]?' · '+d.tokens[n]+' tokens':''))
+ el(body,'p',d.notes[n]||(d.events||[]).filter(e=>e.node===n).at(-1)?.status||'等待上游结果')}
+ if(d.error)el(a,'p',d.error,'bad')
+ const controls=el(a,'div','','row')
+ btn(controls,'查看拓扑',()=>openJob(j))
+ if(s==='运行中')btn(controls,'暂停',()=>post({id,op:'pause'}))
+ if(s==='已暂停')btn(controls,'继续执行',()=>post({id,op:'resume'}),'primary')
+ if(s==='预算耗尽'&&d.budget<100)btn(controls,'增加 '+Math.min(5,100-d.budget)+' 次并继续',()=>post({id,op:'increase'}),'primary')
+ if(['运行中','暂停中','已暂停','预算耗尽','中断','失败'].includes(s))btn(controls,'取消任务',()=>{if(confirm('取消后不能恢复。已发出的请求仍可能计费。'))post({id,op:'cancel'})})
+ if(['暂停中','取消中'].includes(s))el(a,'small','等待已发出的请求返回，不再启动下游任务。')
+ if(s==='待复核')btn(controls,'已核对，确认结果',()=>post({id,op:'approve'}),'primary')
+ if(['失败','中断'].includes(s))btn(controls,'从断点重试',()=>post({id,op:'retry'}),'primary')
+ if(s==='已确认'){const link=el(controls,'a','导出 JSON ↓');link.download='review-'+id+'.json';link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({id,t,s,...d},null,2))}
+}
+function draw(){
+ stage.replaceChildren();$('recent').replaceChildren()
+ for(const id of ['chat','tasks','members'])$(id).className=id===view?'current':''
+ $('title').textContent={chat:'团队会话',tasks:'任务看板 · 最近 40 条',members:'成员与模型'}[view]
+ const seen=new Set()
+ for(const j of jobs){const k=group(j);if(!seen.has(k))btn($('recent'),j[3].question,()=>openJob(j),k===thread?'current':'');seen.add(k)}
+ if(view==='tasks'){
+ const b=el(stage,'div','','board')
+ for(const s of ['运行中','待复核','已确认','失败']){
+ const col=el(b,'section'),a=jobs.filter(j=>j[2]===s||s==='失败'&&['中断','已暂停','预算耗尽'].includes(j[2])||s==='运行中'&&['暂停中','取消中'].includes(j[2])||s==='已确认'&&j[2]==='已取消')
+ el(col,'h3',(s==='失败'?'需要处理':s==='已确认'?'已结束':s)+' · '+a.length)
+ for(const j of a){const x=btn(col,j[3].question,()=>openJob(j));el(x,'small','#'+j[0]+' · '+j[2]+'　'+money(j[3].facts.销售分))}}
+ return}
+ if(view==='members'){
+ el(stage,'h2','订单复核小队');el(stage,'p','点击成员加入提问。柯基始终在本地计算，其他成员可使用已配置模型。');roster(stage)
+ const card=el(stage,'article','','divider');el(card,'h3','可用模型');el(card,'p',models.join(' · ')||'暂未配置，当前使用本地规则。')
+ btn(card,'选择首选模型',()=>$('config').showModal(),'primary');return}
+ const room=el(stage,'div');room.id='room';const p=el(room,'div');p.id='conversation';const side=el(room,'aside')
+ const list=jobs.filter(j=>group(j)===thread),current=list.find(j=>j[0]===selected)||list[0]
+ if(!current){
+ const intro=el(p,'div','','intro');el(intro,'small','DOG CAFÉ　 /　 订单分析工作区');el(intro,'h1','今天想核对哪笔账？')
+ el(intro,'p','内置样例中有一笔重复订单和一笔全额退款。先看看扣除它们之后，哪个渠道的销售额最高。')
+ btn(intro,'使用当前数据试跑 →',()=>{$('q').value='切换退款口径后，渠道排名变化了吗？';$('run').click()},'primary')
+ const link=el(intro,'a','打开文件协作 ↗');link.href='/studio.html';el(p,'h3','选择一起工作的成员');roster(p)
+ el(side,'h3','从一个问题开始')
+ for(const question of ['哪个渠道贡献最高？','重复订单多计了多少钱？','能根据销售额增加投放预算吗？'])btn(side,question,()=>{$('q').value=question;$('q').focus()})
+ el(side,'p','在「数据与模型」中导入 CSV、调整退款口径，或开启故障演练。','divider')
+ }else{inspector(side,current);bubble(p,current);for(const j of list)if(j!==current)bubble(p,j)}
+}
+async function sample(){$('raw').value=await (await fetch('/demo.csv')).text();$('file').value=''}
+function summary(){
+ $('summary').textContent=$('basis').selectedOptions[0].textContent+' · '+($('ai').checked?(sim?'模拟模型':'模型协作'):'本地规则')+($('remember').checked?' · 记忆开':'')
+}
+async function refresh(){
+ const v=++version
+ const data=await fetchCached('jobs',()=>fetch('/jobs').then(r=>r.json()),{force:true})
+ if(v!==version)return
+ jobs=data.jobs;sim=data.demo
+ if(JSON.stringify(models)!==JSON.stringify(data.models)){
+ models=data.models
+ $('model').options.length=1
+ for(const m of models)el($('model'),'option',m).value=m
+ }
+ if(sim&&!$('ai').dataset.ready){$('ai').checked=true;$('ai').dataset.ready='1'}
+ $('mode').textContent=(sim?'模拟环境':data.key?'已配置模型':'离线工作区')+(connected?' · 实时连接':' · 定时更新')
+ $('ai').disabled=!data.key
+ summary();draw()
+}
+async function post(body){
+ $('run').disabled=true;$('error').textContent=''
+ try{
+ const r=await fetch('/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const value=await r.json();if(!r.ok)throw Error(value)
+ selected=body.id||value
+ if(!body.id)$('q').value=''
+ view='chat';await refresh();stage.scrollTop=0
+ }catch(e){$('error').textContent=e.message}finally{$('run').disabled=false}
+}
+$('run').onclick=()=>{
+ if(!$('q').value.trim()){$('error').textContent='请先输入订单问题';return}
+ const online=$('ai').checked
+ post({budget:Number($('budget').value),question:$('q').value.trim(),thread,session:thread,mode:$('route').value,online,preferred:online?$('model').value:'',csv:$('raw').value,net:!$('basis').selectedIndex,remember:$('remember').checked,formula:$('formula').value,fault:$('fault').checked})
+}
+$('q').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('run').click()}
+$('new').onclick=fresh
+for(const name of names)btn($('quick'),'@'+name,()=>mention(name))
+for(const v of ['chat','tasks','members'])$(v).onclick=()=>show(v)
+$('settings').onclick=()=>$('config').showModal()
+$('close').onclick=()=>$('config').close()
+$('config').onclose=summary
+$('demo').onclick=sample
+$('file').onchange=async e=>{if(e.target.files[0])$('raw').value=await e.target.files[0].text()}
+$('ai').onchange=()=>{if(!$('ai').checked)$('route').value='auto';else $('fault').checked=false}
+$('fault').onchange=()=>{if($('fault').checked){$('ai').checked=false;$('route').value='auto'}}
+await sample();await refresh()
+if(window.EventSource){
+ const feed=new EventSource('/events')
+ feed.onmessage=()=>{connected=true;refresh()}
+ feed.onerror=()=>{connected=false;$('mode').textContent='实时连接中断 · 定时更新'}
+}
+setInterval(()=>{if(!connected)refresh().catch(()=>{$('mode').textContent='服务未连接'})},3000)
+</script></html>

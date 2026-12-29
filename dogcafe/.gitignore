@@ -1,0 +1,10 @@
+*.sqlite*
+__pycache__/
+.env
+work/
+outputs/
+
+*.db
+*.db-*
+.env.*
+.venv/
